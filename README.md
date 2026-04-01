@@ -235,19 +235,19 @@ The tradeoff: some of those rescued images might have slightly less accurate dot
 ### Phase 1: Proof of Concept (Feb 16 - March 2)
 
 - [x] Setup development environment
-- [ ] Build data collection script
-- [ ] Collect initial dataset (A/B/C)
-- [ ] Train first model (3 letters)
-- [ ] Basic Flask endpoint
-- [ ] Webcam UI
+- [x] Build data collection script
+- [x] Collect initial dataset (A/B/C)
+- [x] Train first model (3 letters)
+- [x] Basic Flask endpoint
+- [x] Webcam UI
 
 **Deliverable:** 3-letter recognition working end-to-end
 
 ### Phase 2: Scale to 10 Letters (March 3-23)
 
-- [ ] Retrain on A-J alphabet
-- [ ] Integrate predictions into Flask
-- [ ] Real-time prediction pipeline
+- [x] Retrain on A-J alphabet
+- [x] Integrate predictions into Flask
+- [x] Real-time prediction pipeline
 - [ ] UI polish
 
 **Deliverable:** 10-letter recognition with 60%+ accuracy

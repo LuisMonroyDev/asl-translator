@@ -130,11 +130,12 @@ function startPredictionLoop() {
             return;
         }
 
-        // Flatten 21 landmarks into 63 values [x0, y0, z0, x1, y1, z1, ...]
-        const landmarks = [];
-        for (const lm of result.landmarks[0]) {
-            landmarks.push(lm.x, lm.y, lm.z);
-        }
+        // Wrist-relative + max-abs normalization — matches external keypoint.csv
+        const raw = result.landmarks[0];
+        const baseX = raw[0].x, baseY = raw[0].y;
+        const flat = raw.flatMap(lm => [lm.x - baseX, lm.y - baseY]);
+        const maxVal = Math.max(...flat.map(Math.abs));
+        const landmarks = flat.map(v => v / maxVal);
 
         // Send to backend
         try {
