@@ -1,9 +1,14 @@
+# macOS metadata
+.DS_Store
+**/.DS_Store
+
 # ASL data & model artifacts
 data/raw/**/*.jpg
 data/raw/**/*.jpeg
 data/raw/**/*.png
 data/processed/*.pkl
 data/processed/*.csv
+data/external/*.csv
 data/raw/*.csv
 data/*.task
 

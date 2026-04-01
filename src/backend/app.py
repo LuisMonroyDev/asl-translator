@@ -27,9 +27,12 @@ def predict():
 
     landmarks = data['landmarks']
 
-    # Expect 63 values (21 landmarks × 3 coords)
-    if len(landmarks) != 63:
-        return jsonify({'error': f'Expected 63 landmark values, got {len(landmarks)}'}), 400
+    # Normalization contract (must match collect_data.py and script.js):
+    #   1. Wrist-relative: subtract landmark 0 (x0=y0=0)
+    #   2. Max-abs scaled: divide all 42 values by max(abs(values)) → [-1, 1]
+    #   3. Z dropped: 21 landmarks × 2 (x,y) = 42 features
+    if len(landmarks) != 42:
+        return jsonify({'error': f'Expected 42 landmark values, got {len(landmarks)}'}), 400
 
     features = np.array(landmarks).reshape(1, -1)
     prediction = model.predict(features)[0]

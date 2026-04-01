@@ -2,8 +2,12 @@
 collect_data.py
 ===============
 Reads images from data/raw/<letter>/ folders, extracts MediaPipe
-hand landmarks (21 points x 3 coords = 63 features), and saves
-them to data/raw/landmarks.csv for model training.
+hand landmarks, normalizes them, and saves to data/raw/landmarks.csv.
+
+Normalization applied (42 features: x,y only):
+  Wrist-relative + max-abs scaling. Matches external keypoint.csv method:
+  subtract wrist (landmark 0), then divide all values by max absolute value.
+  Result is in [-1, 1]. Z dropped (webcam depth is estimated noise).
 
 Usage:
     python src/data_collection/collect_data.py
@@ -29,15 +33,33 @@ options = vision.HandLandmarkerOptions(
 
 detector = vision.HandLandmarker.create_from_options(options)
 
-# Build CSV header: x0, y0, z0, x1, y1, z1, ..., x20, y20, z20, label
+# Build CSV header: x0, y0, x1, y1, ..., x20, y20, label (42 features)
 HEADER = []
 for i in range(21):
-    HEADER.extend([f'x{i}', f'y{i}', f'z{i}'])
+    HEADER.extend([f'x{i}', f'y{i}'])
 HEADER.append('label')
 
 
+def normalize(hand):
+    """
+    Matches external keypoint.csv normalization (pre_process_landmark):
+      1. Wrist-relative: subtract landmark 0 so x0=y0=0
+      2. Max-abs: divide all 42 values by the largest absolute value → [-1, 1]
+    Returns 42 floats [x0, y0, x1, y1, ..., x20, y20] or None if degenerate.
+    """
+    base_x, base_y = hand[0].x, hand[0].y
+    rel = [(lm.x - base_x, lm.y - base_y) for lm in hand]
+
+    flat = [v for pair in rel for v in pair]
+    max_val = max(abs(v) for v in flat)
+    if max_val == 0:
+        return None
+
+    return [v / max_val for v in flat]
+
+
 def extract_landmarks(image_path):
-    """Return list of 63 landmark values or None if no hand detected."""
+    """Return normalized 42-value list or None if no hand detected."""
     try:
         img = mp.Image.create_from_file(image_path)
     except Exception:
@@ -48,11 +70,7 @@ def extract_landmarks(image_path):
     if not result.hand_landmarks:
         return None
 
-    hand = result.hand_landmarks[0]
-    row = []
-    for lm in hand:
-        row.extend([lm.x, lm.y, lm.z])
-    return row
+    return normalize(result.hand_landmarks[0])
 
 
 def main():
